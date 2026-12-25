@@ -23,14 +23,68 @@
         .options-list { display: flex; flex-direction: column; gap: 12px; }
         .option-item { display: flex; align-items: center; padding: 16px 20px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: #fff; }
         .option-item:hover { background: #f8fafc; }
-        .option-item input[type="checkbox"] { display: none; }
-        .checkbox-custom { width: 20px; height: 20px; border: 2px solid #cbd5e0; border-radius: 4px; margin-right: 15px; flex-shrink: 0; position: relative; }
+        .option-item.disabled { cursor: default; }
+        .checkbox-custom, .radio-custom { width: 20px; height: 20px; border: 2px solid #cbd5e0; margin-right: 15px; flex-shrink: 0; position: relative; }
+        .checkbox-custom { border-radius: 4px; }
+        .radio-custom { border-radius: 50%; }
         .option-item.selected { border-color: #e67e22; background: #fffaf5; }
-        .option-item.selected .checkbox-custom { border-color: #e67e22; }
-        .option-item.selected .checkbox-custom::after { content: '✓'; color: #e67e22; font-weight: bold; position: absolute; top: -3px; left: 2px; font-size: 16px; }
+        .option-item.selected .checkbox-custom,
+        .option-item.selected .radio-custom { border-color: #e67e22; }
+        .option-item.selected .checkbox-custom::after {
+            content: '✓'; color: #e67e22; font-weight: bold; position: absolute; top: -3px; left: 2px; font-size: 16px;
+        }
+        .option-item.selected .radio-custom::after {
+            content: ''; width: 10px; height: 10px; background: #e67e22; border-radius: 50%;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
         .option-text { font-size: 15px; color: #2d3748; line-height: 1.3; }
-        .option-item.correct-mark { border-color: #22c55e; background: #f0fdf4; }
-        .option-item.wrong-mark { border-color: #ef4444; background: #fef2f2; }
+
+        /* Подсветка правильных/неправильных ответов */
+        .option-item.correct-mark {
+            border-color: #22c55e !important;
+            background: #f0fdf4 !important;
+        }
+        .option-item.correct-mark .checkbox-custom,
+        .option-item.correct-mark .radio-custom {
+            border-color: #22c55e !important;
+        }
+        .option-item.correct-mark .checkbox-custom::after,
+        .option-item.correct-mark .radio-custom::after {
+            content: '✓' !important;
+            color: #22c55e !important;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            background: none;
+            width: auto;
+            height: auto;
+        }
+        .option-item.wrong-mark {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+        }
+        .option-item.wrong-mark .checkbox-custom,
+        .option-item.wrong-mark .radio-custom {
+            border-color: #ef4444 !important;
+        }
+        .option-item.wrong-mark .checkbox-custom::after,
+        .option-item.wrong-mark .radio-custom::after {
+            content: '✕' !important;
+            color: #ef4444 !important;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            background: none;
+            width: auto;
+            height: auto;
+        }
+
         .feedback-box { margin-top: 20px; padding: 15px 20px; border-radius: 10px; display: none; }
         .feedback-box.correct { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
         .feedback-box.wrong { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
@@ -100,7 +154,6 @@
                     row['Вариант4'], row['Вариант5'], row['Вариант6']
                 ].filter(v => v !== undefined && v !== null && String(v).trim() !== '');
 
-                // Парсим правильные ответы из строки типа "1, 3, 5"
                 const correctStr = String(row['Правильный_ответ'] || '');
                 const correct = correctStr
                     .split(',')
@@ -114,7 +167,7 @@
             else document.getElementById('question-text').innerText = "Файл Excel пуст.";
         } catch (error) {
             console.error(error);
-            document.getElementById('question-text').innerText = 
+            document.getElementById('question-text').innerText =
                 "Ошибка загрузки вопросов! Убедитесь, что 'questions.xlsx' рядом с index.html и сайт запущен через сервер.";
         }
     };
@@ -127,38 +180,37 @@
         document.getElementById('q-counter').innerText = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
         document.getElementById('question-text').innerText = q.text;
 
-        // Бейдж: один или несколько верных ответов
         const badge = document.getElementById('badge');
         badge.innerText = q.correct.length > 1 ? 'Несколько верных ответов' : 'Один верный ответ';
 
-        // Прогресс
         document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
 
-        // Сброс
         document.getElementById('feedback-box').style.display = 'none';
         document.getElementById('feedback-box').className = 'feedback-box';
         document.getElementById('btn-check').style.display = 'inline-block';
         document.getElementById('btn-check').disabled = true;
         document.getElementById('btn-next').style.display = 'none';
 
-        // Отрисовка вариантов
         const optionsList = document.getElementById('options-list');
         optionsList.innerHTML = '';
+
+        const isMultiple = q.correct.length > 1;
 
         q.options.forEach((optText, idx) => {
             const item = document.createElement('div');
             item.className = 'option-item';
+            item.dataset.index = idx;
             item.onclick = () => toggleOption(idx, item);
 
-            const customBox = document.createElement('div');
-            customBox.className = q.correct.length > 1 ? 'checkbox-custom' : 'radio-custom';
-            // Если один ответ — рисуем круг, если несколько — квадрат
-            if (q.correct.length === 1) {
-                customBox.style.borderRadius = '50%';
-            }
+            const marker = document.createElement('div');
+            marker.className = isMultiple ? 'checkbox-custom' : 'radio-custom';
 
-            item.innerHTML = `<div class="${q.correct.length > 1 ? 'checkbox-custom' : 'radio-custom'}" style="${q.correct.length === 1 ? 'border-radius:50%' : ''}"></div>
-                              <div class="option-text">${optText}</div>`;
+            const text = document.createElement('div');
+            text.className = 'option-text';
+            text.innerText = optText;
+
+            item.appendChild(marker);
+            item.appendChild(text);
             optionsList.appendChild(item);
         });
     }
@@ -169,14 +221,12 @@
         const q = questions[currentQuestionIndex];
 
         if (q.correct.length === 1) {
-            // Радио-поведение: только один
             selectedIndices.clear();
             selectedIndices.add(idx);
             document.querySelectorAll('.option-item').forEach((el, i) => {
                 el.classList.toggle('selected', i === idx);
             });
         } else {
-            // Чекбокс-поведение: можно несколько
             if (selectedIndices.has(idx)) selectedIndices.delete(idx);
             else selectedIndices.add(idx);
             element.classList.toggle('selected');
@@ -192,15 +242,21 @@
         const q = questions[currentQuestionIndex];
         const correctSet = new Set(q.correct);
 
-        // Сравниваем множества
-        const isCorrect = 
+        const isCorrect =
             selectedIndices.size === correctSet.size &&
             [...selectedIndices].every(i => correctSet.has(i));
 
-        // Подсветка выбранных и правильных
+        // Подсветка в списке
         document.querySelectorAll('.option-item').forEach((el, i) => {
-            if (selectedIndices.has(i) && !correctSet.has(i)) el.classList.add('wrong-mark');
-            if (correctSet.has(i)) el.classList.add('correct-mark');
+            el.classList.add('disabled');
+            // Сначала снимаем старые статусы
+            el.classList.remove('correct-mark', 'wrong-mark');
+
+            if (correctSet.has(i)) {
+                el.classList.add('correct-mark');
+            } else if (selectedIndices.has(i)) {
+                el.classList.add('wrong-mark');
+            }
         });
 
         const fb = document.getElementById('feedback-box');
