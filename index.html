@@ -4,207 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Тренировка теста</title>
-    <!-- Подключаем библиотеку для чтения Excel -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            width: 100%;
-            max-width: 900px;
-        }
-        /* Верхняя панель */
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        .header-info h2 {
-            margin: 0;
-            font-size: 18px;
-            color: #222;
-        }
-        .header-info p {
-            margin: 4px 0 0;
-            font-size: 13px;
-            color: #777;
-        }
-        .header-right {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-        .btn-finish {
-            color: #d9534f;
-            background: none;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 14px;
-        }
-        .timer {
-            background: #fff;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 18px;
-            color: #333;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        /* Прогресс-бар */
-        .progress-bar-bg {
-            width: 100%;
-            height: 4px;
-            background: #e0e0e0;
-            border-radius: 2px;
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background: #e67e22;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-        /* Карточка вопроса */
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-        .badge {
-            display: inline-block;
-            background: #edf2f7;
-            color: #555;
-            font-size: 12px;
-            padding: 4px 10px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            font-weight: 600;
-        }
-        .question-text {
-            font-size: 18px;
-            font-weight: 600;
-            color: #1a202c;
-            margin-bottom: 25px;
-            line-height: 1.4;
-        }
-        /* Варианты ответов */
-        .options-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .option-item {
-            display: flex;
-            align-items: center;
-            padding: 16px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: #fff;
-        }
-        .option-item:hover {
-            background: #f8fafc;
-        }
-        .option-item input[type="radio"] {
-            display: none;
-        }
-        .radio-custom {
-            width: 20px;
-            height: 20px;
-            border: 2px solid #cbd5e0;
-            border-radius: 50%;
-            margin-right: 15px;
-            flex-shrink: 0;
-            position: relative;
-        }
-        .option-item.selected {
-            border-color: #e67e22;
-            background: #fffaf5;
-        }
-        .option-item.selected .radio-custom {
-            border-color: #e67e22;
-        }
-        .option-item.selected .radio-custom::after {
-            content: '';
-            width: 10px;
-            height: 10px;
-            background: #e67e22;
-            border-radius: 50%;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-        .option-text {
-            font-size: 15px;
-            color: #2d3748;
-            line-height: 1.3;
-        }
-        /* Блок результата (Верно/Неверно) */
-        .feedback-box {
-            margin-top: 20px;
-            padding: 15px 20px;
-            border-radius: 10px;
-            display: none;
-        }
-        .feedback-box.correct {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-        }
-        .feedback-box.wrong {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-        }
-        .feedback-title {
-            font-weight: bold;
-            margin-bottom: 5px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        /* Кнопки внизу */
-        .actions {
-            margin-top: 25px;
-            display: flex;
-            gap: 12px;
-        }
-        .btn-primary {
-            background: #e67e22;
-            color: #fff;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-primary:hover {
-            background: #d35400;
-        }
-        .btn-secondary {
-            background: #fff;
-            color: #555;
-            border: 1px solid #cbd5e0;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        body { background-color: #f4f6f9; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 900px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .header-info h2 { margin: 0; font-size: 18px; color: #222; }
+        .header-info p { margin: 4px 0 0; font-size: 13px; color: #777; }
+        .header-right { display: flex; gap: 15px; align-items: center; }
+        .btn-finish { color: #d9534f; background: none; border: none; font-weight: 600; cursor: pointer; font-size: 14px; }
+        .timer { background: #fff; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 18px; color: #333; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .progress-bar-bg { width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: #e67e22; width: 0%; transition: width 0.3s ease; }
+        .card { background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .badge { display: inline-block; background: #edf2f7; color: #555; font-size: 12px; padding: 4px 10px; border-radius: 12px; margin-bottom: 15px; font-weight: 600; }
+        .question-text { font-size: 18px; font-weight: 600; color: #1a202c; margin-bottom: 25px; line-height: 1.4; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-item { display: flex; align-items: center; padding: 16px 20px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: #fff; }
+        .option-item:hover { background: #f8fafc; }
+        .option-item input[type="checkbox"] { display: none; }
+        .checkbox-custom { width: 20px; height: 20px; border: 2px solid #cbd5e0; border-radius: 4px; margin-right: 15px; flex-shrink: 0; position: relative; }
+        .option-item.selected { border-color: #e67e22; background: #fffaf5; }
+        .option-item.selected .checkbox-custom { border-color: #e67e22; }
+        .option-item.selected .checkbox-custom::after { content: '✓'; color: #e67e22; font-weight: bold; position: absolute; top: -3px; left: 2px; font-size: 16px; }
+        .option-text { font-size: 15px; color: #2d3748; line-height: 1.3; }
+        .option-item.correct-mark { border-color: #22c55e; background: #f0fdf4; }
+        .option-item.wrong-mark { border-color: #ef4444; background: #fef2f2; }
+        .feedback-box { margin-top: 20px; padding: 15px 20px; border-radius: 10px; display: none; }
+        .feedback-box.correct { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .feedback-box.wrong { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .feedback-title { font-weight: bold; margin-bottom: 5px; }
+        .actions { margin-top: 25px; display: flex; gap: 12px; }
+        .btn-primary { background: #e67e22; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .btn-primary:hover { background: #d35400; }
+        .btn-primary:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+        .btn-secondary { background: #fff; color: #555; border: 1px solid #cbd5e0; padding: 12px 20px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -212,7 +47,7 @@
 <div class="container">
     <div class="header-top">
         <div class="header-info">
-            <h2 id="q-counter">Вопрос 1 из 50</h2>
+            <h2 id="q-counter">Вопрос 1 из N</h2>
             <p>Главный инженер проекта (специалист по... · тренировка</p>
         </div>
         <div class="header-right">
@@ -226,12 +61,10 @@
     </div>
 
     <div class="card">
-        <div class="badge">Один верный ответ</div>
+        <div class="badge" id="badge">Один верный ответ</div>
         <div class="question-text" id="question-text">Загрузка вопроса...</div>
 
-        <div class="options-list" id="options-list">
-            <!-- Варианты ответов генерируются JS -->
-        </div>
+        <div class="options-list" id="options-list"></div>
 
         <div class="feedback-box" id="feedback-box">
             <div class="feedback-title" id="feedback-title"></div>
@@ -239,154 +72,176 @@
         </div>
     </div>
 
-    <div class="actions" id="actions" style="display: none;">
-        <button class="btn-primary" onclick="nextQuestion()" id="btn-next">Далее →</button>
+    <div class="actions" id="actions">
+        <button class="btn-primary" id="btn-check" onclick="checkAnswer()" disabled>Проверить</button>
+        <button class="btn-primary" id="btn-next" onclick="nextQuestion()" style="display:none;">Далее →</button>
     </div>
 </div>
 
 <script>
     let questions = [];
     let currentQuestionIndex = 0;
-    let selectedOptionIndex = null;
+    let selectedIndices = new Set();
     let isAnswered = false;
     let timerInterval;
 
-    // 1. Загрузка данных из Excel при старте
     window.onload = async () => {
         startTimer();
         try {
             const response = await fetch('questions.xlsx');
             const arrayBuffer = await response.arrayBuffer();
             const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-            const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            
-            // Преобразуем Excel в JSON
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
             const rawData = XLSX.utils.sheet_to_json(sheet);
 
-            // Форматируем данные под наш скрипт
-            questions = rawData.map(row => ({
-                text: row['Вопрос'],
-                options: [row['Вариант1'], row['Вариант2'], row['Вариант3'], row['Вариант4']],
-                correct: parseInt(row['Правильный_ответ']) - 1 // 1-based в 0-based
-            }));
+            questions = rawData.map(row => {
+                const options = [
+                    row['Вариант1'], row['Вариант2'], row['Вариант3'],
+                    row['Вариант4'], row['Вариант5'], row['Вариант6']
+                ].filter(v => v !== undefined && v !== null && String(v).trim() !== '');
 
-            if (questions.length > 0) {
-                loadQuestion();
-            } else {
-                document.getElementById('question-text').innerText = "Файл Excel пуст или имеет неверный формат.";
-            }
+                // Парсим правильные ответы из строки типа "1, 3, 5"
+                const correctStr = String(row['Правильный_ответ'] || '');
+                const correct = correctStr
+                    .split(',')
+                    .map(s => parseInt(s.trim()) - 1)
+                    .filter(n => !isNaN(n) && n >= 0 && n < options.length);
+
+                return { text: row['Вопрос'], options, correct };
+            });
+
+            if (questions.length > 0) loadQuestion();
+            else document.getElementById('question-text').innerText = "Файл Excel пуст.";
         } catch (error) {
-            console.error("Ошибка загрузки Excel:", error);
+            console.error(error);
             document.getElementById('question-text').innerText = 
-                "Ошибка загрузки вопросов! Убедитесь, что файл 'questions.xlsx' лежит в одной папке с сайтом и вы запускаете сайт через локальный сервер (Live Server).";
+                "Ошибка загрузки вопросов! Убедитесь, что 'questions.xlsx' рядом с index.html и сайт запущен через сервер.";
         }
     };
 
-    // 2. Отрисовка текущего вопроса
     function loadQuestion() {
         isAnswered = false;
-        selectedOptionIndex = null;
+        selectedIndices.clear();
 
         const q = questions[currentQuestionIndex];
         document.getElementById('q-counter').innerText = `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
         document.getElementById('question-text').innerText = q.text;
-        
-        // Прогресс бар
-        const progress = ((currentQuestionIndex) / questions.length) * 100;
-        document.getElementById('progress-bar').style.width = `${progress}%`;
 
-        // Сброс блока ответа и кнопок
-        const feedbackBox = document.getElementById('feedback-box');
-        feedbackBox.style.display = 'none';
-        feedbackBox.className = 'feedback-box';
-        document.getElementById('actions').style.display = 'none';
+        // Бейдж: один или несколько верных ответов
+        const badge = document.getElementById('badge');
+        badge.innerText = q.correct.length > 1 ? 'Несколько верных ответов' : 'Один верный ответ';
 
-        // Генерация вариантов
+        // Прогресс
+        document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+        // Сброс
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('feedback-box').className = 'feedback-box';
+        document.getElementById('btn-check').style.display = 'inline-block';
+        document.getElementById('btn-check').disabled = true;
+        document.getElementById('btn-next').style.display = 'none';
+
+        // Отрисовка вариантов
         const optionsList = document.getElementById('options-list');
         optionsList.innerHTML = '';
 
         q.options.forEach((optText, idx) => {
-            if (!optText) return; // Пропускаем пустые ячейки, если вариантов меньше 4
             const item = document.createElement('div');
             item.className = 'option-item';
-            item.onclick = () => selectOption(idx, item);
-            
-            item.innerHTML = `
-                <div class="radio-custom"></div>
-                <div class="option-text">${optText}</div>
-            `;
+            item.onclick = () => toggleOption(idx, item);
+
+            const customBox = document.createElement('div');
+            customBox.className = q.correct.length > 1 ? 'checkbox-custom' : 'radio-custom';
+            // Если один ответ — рисуем круг, если несколько — квадрат
+            if (q.correct.length === 1) {
+                customBox.style.borderRadius = '50%';
+            }
+
+            item.innerHTML = `<div class="${q.correct.length > 1 ? 'checkbox-custom' : 'radio-custom'}" style="${q.correct.length === 1 ? 'border-radius:50%' : ''}"></div>
+                              <div class="option-text">${optText}</div>`;
             optionsList.appendChild(item);
         });
     }
 
-    // 3. Выбор варианта и мгновенная проверка
-    function selectOption(idx, element) {
-        if (isAnswered) return; // Нельзя менять ответ после проверки
-
-        selectedOptionIndex = idx;
-        isAnswered = true;
-
-        // Визуальное выделение выбранного
-        const items = document.querySelectorAll('.option-item');
-        items.forEach((item, i) => {
-            if (i === idx) {
-                item.classList.add('selected');
-            } else {
-                item.classList.remove('selected');
-            }
-        });
+    function toggleOption(idx, element) {
+        if (isAnswered) return;
 
         const q = questions[currentQuestionIndex];
-        const feedbackBox = document.getElementById('feedback-box');
-        const feedbackTitle = document.getElementById('feedback-title');
-        const feedbackText = document.getElementById('feedback-text');
 
-        // Проверка правильности
-        if (idx === q.correct) {
-            feedbackBox.style.display = 'block';
-            feedbackBox.classList.add('correct');
-            feedbackTitle.innerHTML = '✓ Верно';
-            feedbackText.innerText = 'Отличная работа!';
+        if (q.correct.length === 1) {
+            // Радио-поведение: только один
+            selectedIndices.clear();
+            selectedIndices.add(idx);
+            document.querySelectorAll('.option-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === idx);
+            });
         } else {
-            feedbackBox.style.display = 'block';
-            feedbackBox.classList.add('wrong');
-            feedbackTitle.innerHTML = '✕ Неверно';
-            // Формируем номер правильного ответа (1, 2, 3...)
-            const correctNum = q.correct + 1;
-            feedbackText.innerHTML = `Правильный ответ: <strong>${correctNum}. ${q.options[q.correct]}</strong>`;
+            // Чекбокс-поведение: можно несколько
+            if (selectedIndices.has(idx)) selectedIndices.delete(idx);
+            else selectedIndices.add(idx);
+            element.classList.toggle('selected');
         }
 
-        // Показываем кнопку "Далее"
-        document.getElementById('actions').style.display = 'flex';
+        document.getElementById('btn-check').disabled = selectedIndices.size === 0;
     }
 
-    // 4. Переход к следующему вопросу
+    function checkAnswer() {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const q = questions[currentQuestionIndex];
+        const correctSet = new Set(q.correct);
+
+        // Сравниваем множества
+        const isCorrect = 
+            selectedIndices.size === correctSet.size &&
+            [...selectedIndices].every(i => correctSet.has(i));
+
+        // Подсветка выбранных и правильных
+        document.querySelectorAll('.option-item').forEach((el, i) => {
+            if (selectedIndices.has(i) && !correctSet.has(i)) el.classList.add('wrong-mark');
+            if (correctSet.has(i)) el.classList.add('correct-mark');
+        });
+
+        const fb = document.getElementById('feedback-box');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+        document.getElementById('feedback-title').innerText = isCorrect ? '✓ Верно' : '✕ Неверно';
+
+        if (!isCorrect) {
+            const correctNumbers = q.correct.map(i => i + 1).join(', ');
+            const correctText = q.correct.map(i => `${i + 1}. ${q.options[i]}`).join('<br>');
+            document.getElementById('feedback-text').innerHTML =
+                `Правильный ответ: <strong>${correctNumbers}</strong><br>${correctText}`;
+        } else {
+            document.getElementById('feedback-text').innerText = 'Отличная работа!';
+        }
+
+        document.getElementById('btn-check').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'inline-block';
+    }
+
     function nextQuestion() {
         if (currentQuestionIndex < questions.length - 1) {
             currentQuestionIndex++;
             loadQuestion();
         } else {
-            // Завершение теста
             document.getElementById('progress-bar').style.width = '100%';
             document.querySelector('.card').innerHTML = `
                 <h2 style="text-align:center; color:#e67e22;">Тест завершен!</h2>
-                <p style="text-align:center; color:#555;">Вы прошли все вопросы тренировки.</p>
+                <p style="text-align:center; color:#555;">Вы прошли все вопросы.</p>
             `;
             document.getElementById('actions').style.display = 'none';
         }
     }
 
-    // 5. Таймер (имитация обратного отсчета)
     function startTimer() {
-        let totalSeconds = 1 * 3600 + 21 * 60 + 49; // 01:21:49
+        let totalSeconds = 1 * 3600 + 21 * 60 + 49;
         const timerEl = document.getElementById('timer');
-
         clearInterval(timerInterval);
         timerInterval = setInterval(() => {
             if (totalSeconds <= 0) {
                 clearInterval(timerInterval);
-                alert("Время вышло!");
                 return;
             }
             totalSeconds--;
@@ -398,9 +253,7 @@
     }
 
     function restartTest() {
-        if(confirm("Вы уверены, что хотите завершить тренировку?")) {
-            location.reload();
-        }
+        if (confirm("Завершить тренировку?")) location.reload();
     }
 </script>
 
